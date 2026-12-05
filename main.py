@@ -1,0 +1,43 @@
+from interpreter import *
+from display import *
+
+import sys, threading, json
+
+if __name__ == "__main__":
+    display = Display()
+    hook: threading.Event | None = None
+
+    def threaded():
+        global hook
+        memory = prep_mem(sys.argv[1])
+        for job in be16_run(memory):
+            if "th_event" in job and isinstance(job["th_event"], threading.Event):
+                hook = job["th_event"]
+                print("hook SET!!!")
+            elif "op" in job and isinstance(job["op"], tuple) and "vx" in job and isinstance(job["vx"], list) and "i" in job and isinstance(job["i"], int) and "mem" in job and isinstance(job["mem"], bytearray):
+                if job["op"][0] == "set_display_drw":
+                    x, y, n = job["op"][1:]
+                    start_x, start_y = job["vx"][x], job["vx"][y]
+                    job["vx"][0xF] = 0x0
+                    for row in range(n):
+                        bitcol = job["mem"][job["i"] + row]
+                        for col in range(8):
+                            on = bitcol & (128 >> col)
+                            current_state = display.get_pixel_state(start_x + col, start_y + row)
+                            xor = bool(on) != bool(current_state)
+                            if xor:
+                                job["vx"][0xF] = 0x1
+                            display.draw_pixel(start_x + col, start_y + row, xor)
+
+            else:
+                print("unknown!!")
+                print(job)
+
+    t1 = threading.Thread(target=threaded)
+    t1.start()
+
+    display.display_loop()
+
+    if hook: hook.set()
+
+    t1.join()
