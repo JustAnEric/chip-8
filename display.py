@@ -1,4 +1,5 @@
 import pygame
+from events import EventDispatcher
 
 DISPLAY_SIZE_WH = (64, 32)
 DISPLAY_SIZE = DISPLAY_SIZE_WH[0] * DISPLAY_SIZE_WH[1]
@@ -7,9 +8,34 @@ graphical_pixel_scale = (16, 16) # w,h
 WINDOW_SIZE = (DISPLAY_SIZE_WH[0] * graphical_pixel_scale[0], DISPLAY_SIZE_WH[1] * graphical_pixel_scale[1])
 
 class Display:
-    def __init__(self):
+    def __init__(self, events: EventDispatcher):
+        self.events = events
         self.disp_pixels = [0 for i in range(DISPLAY_SIZE)] # either a 0 or a 1 for every pixel (black or white)
         self.window = pygame.display.set_mode(WINDOW_SIZE)
+        self.clock = pygame.time.Clock()
+        self.dt = 0.0
+        self.timers = [0, 0] # delay, sound
+        self.timers_blocked = False
+
+        self.keybindings = {
+            0: pygame.K_x,
+            1: pygame.K_1,
+            2: pygame.K_2,
+            3: pygame.K_3,
+            4: pygame.K_q,
+            5: pygame.K_w,
+            6: pygame.K_e,
+            7: pygame.K_a,
+            8: pygame.K_s,
+            9: pygame.K_d,
+            10: pygame.K_z,
+            11: pygame.K_c,
+            12: pygame.K_4,
+            13: pygame.K_r,
+            14: pygame.K_f,
+            15: pygame.K_v
+        }
+        self.keys_held = [False for x in range(16)]
 
     @property
     def real_disp_pixels(self):
@@ -28,12 +54,56 @@ class Display:
             for event in pygame.event.get():
                 if event.type == pygame.QUIT:
                     running = False
+                if event.type == pygame.KEYDOWN:
+                    for key in self.keybindings:
+                        pressed = event.key == self.keybindings[key]
+                        if not pressed: continue
+                        self.keys_held[key] = True
+                if event.type == pygame.KEYUP:
+                    for key in self.keybindings:
+                        pressed = event.key == self.keybindings[key]
+                        if not pressed: continue
+                        self.keys_held[key] = False
+                        self.events.dispatch('key_press', key)
+
+
             self.frame()
+            self.dt = self.clock.tick(60)
+            if self.delay_timer > 0 and not self.timers_blocked:
+                self.delay_timer -= 1
+            if self.sound_timer > 0 and not self.timers_blocked:
+                self.sound_timer -= 1
+
+    @property
+    def delay_timer(self):
+        return self.timers[0]
+
+    @property
+    def sound_timer(self):
+        return self.timers[1]
+
+    @delay_timer.setter
+    def delay_timer(self, value):
+        if value < 0:
+            self.timers[0] = 0
+        else:
+            self.timers[0] = value
+
+    @sound_timer.setter
+    def sound_timer(self, value):
+        if value < 0:
+            self.timers[1] = 0
+        else:
+            self.timers[1] = value
 
     def draw_pixel(self, x: int, y: int, on: bool = True):
+        if ((y * DISPLAY_SIZE_WH[0]) + (x)) >= len(self.disp_pixels):
+            return 0x0
         self.disp_pixels[(y * DISPLAY_SIZE_WH[0]) + (x)] = 0x1 if on else 0x0
 
     def get_pixel_state(self, x: int, y: int):
+        if ((y * DISPLAY_SIZE_WH[0]) + (x)) >= len(self.disp_pixels):
+            return 0x0
         return self.disp_pixels[(y * DISPLAY_SIZE_WH[0]) + (x)]
 
     def frame(self):

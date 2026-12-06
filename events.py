@@ -1,0 +1,43 @@
+import threading, time
+
+class EventDispatcher:
+    def __init__(self):
+        self.events = {}
+        self.oneshot_events = {}
+
+    def dispatch(self, type: str, *args, **kwargs):
+        if type not in self.events and type not in self.oneshot_events:
+            return "NONE_DISPATCHED"
+        for listener in self.events[type]:
+            listener(*args, **kwargs)
+        for listener in self.oneshot_events[type].copy():
+            listener(*args, **kwargs)
+            self.oneshot_events[type].pop(0)
+
+    def wait_for(self, type: str):
+        m = threading.Event()
+        aargs = []
+        akwargs = {}
+        @self.on_oneshot(type)
+        def key_press_listener(*args, **kwargs):
+            nonlocal aargs, akwargs
+            m.set()
+            aargs, akwargs = args, kwargs
+        m.wait()
+        return aargs, akwargs
+
+    def on_oneshot(self, type: str):
+        def wrap(func):
+            if type not in self.oneshot_events:
+                self.oneshot_events[type] = []
+            self.oneshot_events[type].append(func)
+
+        return wrap
+
+    def on(self, type: str):
+        def wrap(func):
+            if type not in self.events:
+                self.events[type] = []
+            self.events[type].append(func)
+
+        return wrap

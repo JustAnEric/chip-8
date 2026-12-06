@@ -1,16 +1,18 @@
 from interpreter import *
 from display import *
+from events import EventDispatcher
 
 import sys, threading, json
 
 if __name__ == "__main__":
-    display = Display()
+    events = EventDispatcher()
+    display = Display(events)
     hook: threading.Event | None = None
 
     def threaded():
         global hook
         memory = prep_mem(sys.argv[1])
-        for job in be16_run(memory):
+        for job in be16_run(memory, display, events):
             if "th_event" in job and isinstance(job["th_event"], threading.Event):
                 hook = job["th_event"]
                 print("hook SET!!!")
@@ -33,7 +35,7 @@ if __name__ == "__main__":
                 print("unknown!!")
                 print(job)
 
-    t1 = threading.Thread(target=threaded)
+    t1 = threading.Thread(target=threaded, daemon=True)
     t1.start()
 
     display.display_loop()

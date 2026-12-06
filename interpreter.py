@@ -4,6 +4,8 @@ SKIP = 0x2 # also known as 2 in decimal
 
 import threading, time, random
 from font import CHAR_SPRITE_CONCAT
+from display import Display
+from events import EventDispatcher
 
 def prep_mem(fn: str):
     MEM = bytearray(4096)
@@ -125,7 +127,24 @@ def handle_opcode(op: int) -> tuple:
     if (op & 0xF00F) == 0x9000:
         # 9XY0
         return ("cond_xyneq", (op & 0x0F00) >> 8, (op & 0x00F0) >> 4)
-    
+    if (op & 0xF0FF) == 0xE09E:
+        # EX9E
+        return ("if_key_pressed", (op & 0x0F00) >> 8)
+    if (op & 0xF0FF) == 0xE0A1:
+        # EXA1
+        return ("ifn_key_pressed", (op & 0x0F00) >> 8)
+    if (op & 0xF0FF) == 0xF007:
+        # FX07
+        return ("delay_timer->vx", (op & 0x0F00) >> 8)
+    if (op & 0xF0FF) == 0xF00A:
+        # FX0A
+        return ("key_press_await->vx", (op & 0x0F00) >> 8)
+    if (op & 0xF0FF) == 0xF015:
+        # FX15
+        return ("set_delay_timer<-vx", (op & 0x0F00) >> 8)
+    if (op & 0xF0FF) == 0xF018:
+        # FX18
+        return ("set_sound_timer<-vx", (op & 0x0F00) >> 8)
     if (op & 0xF0FF) == 0xF029:
         # FX29
         return ("mem_29", (op & 0x0F00) >> 8)
@@ -141,7 +160,7 @@ def handle_opcode(op: int) -> tuple:
     
     return ("unrecognized",)
 
-def be16_run(mem: bytearray):
+def be16_run(mem: bytearray, display: Display, events: EventDispatcher):
     running = threading.Event()
     pc = START_ADDR
     subrout_pc_stack = []
@@ -283,6 +302,32 @@ def be16_run(mem: bytearray):
             x, y = op[1:]
             if Vx[x] != Vx[y]:
                 pc += SKIP
+        if op[0] == "if_key_pressed":
+            reg = op[1]
+            key = display.keys_held[Vx[reg] & 0x0F]
+            if key:
+                pc += SKIP
+        if op[0] == "ifn_key_pressed":
+            reg = op[1]
+            key = display.keys_held[Vx[reg] & 0x0F]
+            if not key:
+                pc += SKIP
+        if op[0] == "delay_timer->vx":
+            reg = op[1]
+            Vx[reg] = display.delay_timer
+        if op[0] == "key_press_await->vx":
+            reg = op[1]
+            display.timers_blocked = True
+            key_pressed = events.wait_for('key_press')
+            Vx[reg] = key_pressed[0][0]
+            print(key_pressed)
+            display.timers_blocked = False
+        if op[0] == "set_delay_timer<-vx":
+            reg = op[1]
+            display.delay_timer = Vx[reg]
+        if op[0] == "set_sound_timer<-vx":
+            reg = op[1]
+            display.sound_timer = Vx[reg]
         if op[0] == "mem_29":
             reg = op[1]
             i = (Vx[reg] & 0x0F) * 5 + 80
@@ -302,3 +347,5 @@ def be16_run(mem: bytearray):
                 Vx[idx] = mem[i + idx]
             
         pc += SKIP
+
+        time.sleep(0.0015)
