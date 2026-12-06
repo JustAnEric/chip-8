@@ -23,13 +23,15 @@ if __name__ == "__main__":
                     job["vx"][0xF] = 0x0
                     for row in range(n):
                         bitcol = job["mem"][job["i"] + row]
-                        for col in range(8):
+                        for col in range(SPRITE_WIDTH):
                             sprite_bit = (bitcol >> (7 - col)) & 1
                             current_state = display.get_pixel_state(start_x + col, start_y + row)
                             new = current_state ^ sprite_bit
                             if current_state and not new:
                                 job["vx"][0xF] = 0x1
                             display.draw_pixel(start_x + col, start_y + row, bool(new))
+                if job["op"][0] == "clear_display":
+                    display.clear_display()
 
             else:
                 print("unknown!!")

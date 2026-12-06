@@ -1,4 +1,4 @@
-import pygame
+import pygame, array
 from events import EventDispatcher
 
 DISPLAY_SIZE_WH = (64, 32)
@@ -9,8 +9,9 @@ WINDOW_SIZE = (DISPLAY_SIZE_WH[0] * graphical_pixel_scale[0], DISPLAY_SIZE_WH[1]
 
 class Display:
     def __init__(self, events: EventDispatcher):
+        pygame.init()
         self.events = events
-        self.disp_pixels = [0 for i in range(DISPLAY_SIZE)] # either a 0 or a 1 for every pixel (black or white)
+        self.disp_pixels = [0] * DISPLAY_SIZE # either a 0 or a 1 for every pixel (black or white)
         self.window = pygame.display.set_mode(WINDOW_SIZE)
         self.clock = pygame.time.Clock()
         self.dt = 0.0
@@ -35,7 +36,8 @@ class Display:
             14: pygame.K_f,
             15: pygame.K_v
         }
-        self.keys_held = [False for x in range(16)]
+        self.keys_held = [False] * 16
+        self.sound = self.create_square_wave()
 
     @property
     def real_disp_pixels(self):
@@ -73,6 +75,8 @@ class Display:
                 self.delay_timer -= 1
             if self.sound_timer > 0 and not self.timers_blocked:
                 self.sound_timer -= 1
+                if not pygame.mixer.get_busy():
+                    self.sound.play()
 
     @property
     def delay_timer(self):
@@ -96,10 +100,24 @@ class Display:
         else:
             self.timers[1] = value
 
+    def create_square_wave(self, frequency=440, duration=1.0, volume=0.2, sr=44100):
+        amplitude = int(32767 * volume)
+        period = int(sr / frequency)
+        half_period = period // 2
+        cycle = [amplitude] * half_period + [-amplitude] * (period - half_period)
+        total_samples = int(sr * duration)
+        repeats = total_samples // period
+        samples = array.array("h", cycle * repeats)
+        return pygame.mixer.Sound(buffer=samples)
+
     def draw_pixel(self, x: int, y: int, on: bool = True):
         if ((y * DISPLAY_SIZE_WH[0]) + (x)) >= len(self.disp_pixels):
             return 0x0
         self.disp_pixels[(y * DISPLAY_SIZE_WH[0]) + (x)] = 0x1 if on else 0x0
+
+    def clear_display(self):
+        self.disp_pixels = [0] * DISPLAY_SIZE
+        return True
 
     def get_pixel_state(self, x: int, y: int):
         if ((y * DISPLAY_SIZE_WH[0]) + (x)) >= len(self.disp_pixels):
