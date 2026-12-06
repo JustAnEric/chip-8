@@ -13,6 +13,8 @@ class Display:
         self.events = events
         self.disp_pixels = [0] * DISPLAY_SIZE # either a 0 or a 1 for every pixel (black or white)
         self.window = pygame.display.set_mode(WINDOW_SIZE)
+        pygame.display.set_caption("Chipmaster-Pythonista 8")
+        pygame.display.set_allow_screensaver(False)
         self.clock = pygame.time.Clock()
         self.dt = 0.0
         self.timers = [0, 0] # delay, sound
