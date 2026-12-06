@@ -22,12 +22,12 @@ if __name__ == "__main__":
                     for row in range(n):
                         bitcol = job["mem"][job["i"] + row]
                         for col in range(8):
-                            on = bitcol & (128 >> col)
+                            sprite_bit = (bitcol >> (7 - col)) & 1
                             current_state = display.get_pixel_state(start_x + col, start_y + row)
-                            xor = bool(on) != bool(current_state)
-                            if xor:
+                            new = current_state ^ sprite_bit
+                            if current_state and not new:
                                 job["vx"][0xF] = 0x1
-                            display.draw_pixel(start_x + col, start_y + row, xor)
+                            display.draw_pixel(start_x + col, start_y + row, bool(new))
 
             else:
                 print("unknown!!")

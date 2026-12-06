@@ -455,7 +455,7 @@
                         href="#cite_note-:0-23" class="mw-selflink-fragment" id="mwAic"><span class="mw-reflink-text"
                             id="mwAig"><span class="cite-bracket" id="mwAik">[</span>23<span class="cite-bracket"
                                 id="mwAio">]</span></span></a></sup></td>
-            <td id="mw4B"><div align="center">🚧</div></td>
+            <td id="mw4B"><div align="center">✅</div></td>
         </tr>
         <tr id="mwAis">
             <td id="mwAiw">
@@ -525,7 +525,7 @@
                         href="#cite_note-:0-23" class="mw-selflink-fragment" id="mwAl0"><span class="mw-reflink-text"
                             id="mwAl4"><span class="cite-bracket" id="mwAl8">[</span>23<span class="cite-bracket"
                                 id="mwAmA">]</span></span></a></sup></td>
-            <td id="mw4B"><div align="center">🚧</div></td>
+            <td id="mw4B"><div align="center">✅</div></td>
         </tr>
         <tr id="mwAmE">
             <td id="mwAmI">
@@ -864,7 +864,7 @@
                         href="#cite_note-:0-23" class="mw-selflink-fragment" id="mwA3c"><span class="mw-reflink-text"
                             id="mwA3g"><span class="cite-bracket" id="mwA3k">[</span>23<span class="cite-bracket"
                                 id="mwA3o">]</span></span></a></sup></td>
-            <td id="mw4B"><div align="center">❌</div></td>
+            <td id="mw4B"><div align="center">✅</div></td>
         </tr>
         <tr id="mwA3s">
             <td id="mwA3w">
@@ -899,7 +899,7 @@
                         href="#cite_note-:0-23" class="mw-selflink-fragment" id="mwA7M"><span class="mw-reflink-text"
                             id="mwA7Q"><span class="cite-bracket" id="mwA7U">[</span>23<span class="cite-bracket"
                                 id="mwA7Y">]</span></span></a></sup></td>
-            <td id="mw4B"><div align="center">❌</div></td>
+            <td id="mw4B"><div align="center">✅</div></td>
         </tr>
         <tr id="mwA7c">
             <td id="mwA7g">
@@ -932,7 +932,7 @@
                         href="#cite_note-:0-23" class="mw-selflink-fragment" id="mwA80"><span class="mw-reflink-text"
                             id="mwA84"><span class="cite-bracket" id="mwA88">[</span>23<span class="cite-bracket"
                                 id="mwA9A">]</span></span></a></sup></td>
-            <td id="mw4B"><div align="center">❌</div></td>
+            <td id="mw4B"><div align="center">✅</div></td>
         </tr>
         <tr id="mwA9E">
             <td id="mwA9I">
@@ -967,7 +967,7 @@
                         href="#cite_note-:0-23" class="mw-selflink-fragment" id="mwA-g"><span class="mw-reflink-text"
                             id="mwA-k"><span class="cite-bracket" id="mwA-o">[</span>23<span class="cite-bracket"
                                 id="mwA-s">]</span></span></a></sup></td>
-            <td id="mw4B"><div align="center">❌</div></td>
+            <td id="mw4B"><div align="center">✅</div></td>
         </tr>
     </tbody>
     <tfoot></tfoot>

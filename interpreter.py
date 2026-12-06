@@ -3,12 +3,16 @@ START_ADDR = 0x200 # also known as 512 in decimal
 SKIP = 0x2 # also known as 2 in decimal
 
 import threading, time, random
+from font import CHAR_SPRITE_CONCAT
 
 def prep_mem(fn: str):
     MEM = bytearray(4096)
+    MEM[0x050 : 0x0A0] = CHAR_SPRITE_CONCAT
+    print("BEFORE", MEM)
     with open(fn, 'rb') as fp:
         rom = fp.read()
         MEM[0x200 : 0x200 + len(rom)] = rom
+    print("AFTER", MEM)
     return MEM
 
 def handle_opcode(op: int) -> tuple:
@@ -122,13 +126,26 @@ def handle_opcode(op: int) -> tuple:
         # 9XY0
         return ("cond_xyneq", (op & 0x0F00) >> 8, (op & 0x00F0) >> 4)
     
+    if (op & 0xF0FF) == 0xF029:
+        # FX29
+        return ("mem_29", (op & 0x0F00) >> 8)
+    if (op & 0xF0FF) == 0xF033:
+        # FX33
+        return ("mem_33", (op & 0x0F00) >> 8)
+    if (op & 0xF0FF) == 0xF055:
+        # FX55
+        return ("mem_55", (op & 0x0F00) >> 8)
+    if (op & 0xF0FF) == 0xF065:
+        # FX65
+        return ("mem_65", (op & 0x0F00) >> 8)
+    
     return ("unrecognized",)
 
 def be16_run(mem: bytearray):
     running = threading.Event()
     pc = START_ADDR
     subrout_pc_stack = []
-    i = None
+    i = 0
     Vx = [0x0 for i in range(16)]
     yield {"th_event":running}
     while not running.is_set():
@@ -201,7 +218,12 @@ def be16_run(mem: bytearray):
                 Vx[reg1] -= Vx[reg2]
                 Vx[0xF] = 1
         if op[0] == "bitshift_vx+1":
-            ...
+            reg1 = op[1]
+            # reg2 = op[2] 
+            # reg2 is ignored because apparently modern doesn't need it
+            lsb = Vx[reg1] & 1
+            Vx[reg1] >>= 1
+            Vx[0xF] = lsb
         if op[0] == "revsub_vy->vx":
             reg1 = op[1]
             reg2 = op[2]
@@ -212,7 +234,13 @@ def be16_run(mem: bytearray):
                 Vx[reg1] = Vx[reg2] - Vx[reg1]
                 Vx[0xF] = 1
         if op[0] == "bitshift_vx-1":
-            ...
+            reg1 = op[1]
+            msb = (Vx[reg1] >> 7) & 1
+            if (Vx[reg1] << 1) > 0xFF:
+                Vx[reg1] = (Vx[reg1] << 1) % 256
+            else:
+                Vx[reg1] <<= 1
+            Vx[0xF] = msb
         if op[0] == "jump_nnn_v0":
             pc += (Vx[0x0] + op[1]) - SKIP
         if op[0] == "bit_rand->vx":
@@ -232,8 +260,8 @@ def be16_run(mem: bytearray):
             if len(subrout_pc_stack) == 0:
                 #? we aren't inside a subroutine
                 raise Exception(f"We're not inside a subroutine: position {pc} or {hex(pc)}")
-            addr = subrout_pc_stack.pop(0)
-            pc = addr - SKIP
+            addr = subrout_pc_stack.pop()
+            pc = addr
         if op[0] == "call_subrout":
             subrout_pc_stack.append(pc)
             pc = op[1] - SKIP
@@ -255,6 +283,22 @@ def be16_run(mem: bytearray):
             x, y = op[1:]
             if Vx[x] != Vx[y]:
                 pc += SKIP
-        
+        if op[0] == "mem_29":
+            reg = op[1]
+            i = (Vx[reg] & 0x0F) * 5 + 80
+            print(i)
+        if op[0] == "mem_33":
+            reg = op[1]
+            mem[i] = Vx[reg] // 100
+            mem[i + 1] = (Vx[reg] // 10) % 10
+            mem[i + 2] = Vx[reg] % 10
+        if op[0] == "mem_55":
+            reg = op[1]
+            for idx in range(reg + 1):
+                mem[i + idx] = Vx[idx]
+        if op[0] == "mem_65":
+            reg = op[1]
+            for idx in range(reg + 1):
+                Vx[idx] = mem[i + idx]
             
         pc += SKIP
