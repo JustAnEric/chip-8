@@ -1,3 +1,6 @@
 *.log
 .venv/
 __pycache__/
+build/
+dist/
+out*/

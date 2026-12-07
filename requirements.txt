@@ -1,2 +1,6 @@
 setuptools
 pygame-ce
+# if you would like to build this project, use:
+# auto_py_to_exe==2.50.1
+#
+# with build.json please!!! :D

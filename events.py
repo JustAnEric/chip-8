@@ -16,7 +16,7 @@ class EventDispatcher:
                 listener(*args, **kwargs)
                 self.oneshot_events[type].pop(0)
 
-    def wait_for(self, type: str):
+    def wait_for(self, type: str, stop_on: threading.Event | None = None):
         m = threading.Event()
         aargs = []
         akwargs = {}
@@ -25,7 +25,11 @@ class EventDispatcher:
             nonlocal aargs, akwargs
             m.set()
             aargs, akwargs = args, kwargs
-        m.wait()
+        if stop_on:
+            while not m.is_set() and not stop_on.is_set():
+                pass
+        else:
+            m.wait()
         return aargs, akwargs
 
     def on_oneshot(self, type: str):

@@ -2,16 +2,32 @@ from interpreter import *
 from display import *
 from events import EventDispatcher
 
-import sys, threading, json
+import sys, threading, json, tkinter.filedialog, tkinter.messagebox, os
 
 if __name__ == "__main__":
+    filepath = None
+    if len(sys.argv) <= 1:
+        filepath = tkinter.filedialog.askopenfilename(
+            filetypes=(("CHIP-8 game files", "*.ch8"),("All files", "*.*")),
+            title="Please select a CHIP-8 file to emulate..."
+        )
+        if not filepath or len(filepath) == 0:
+            # nothing was opened
+            tkinter.messagebox.showinfo("[Chippymux] info", "Chippymux's CHIP-8 systems have nothing to open; quitting!")
+            sys.exit(1)
+    else:
+        filepath = sys.argv[1]
+
     events = EventDispatcher()
     display = Display(events)
     hook: threading.Event | None = None
 
     def threaded():
-        global hook
-        memory = prep_mem(sys.argv[1])
+        global hook, filepath
+        if not filepath or not os.path.exists(filepath):
+            tkinter.messagebox.showerror("[Chippymux] error", f"ERR  Unknown file or directory: {filepath}")
+            return sys.exit(1)
+        memory = prep_mem(filepath)
         for job in be16_run(memory, display, events):
             if "th_event" in job and isinstance(job["th_event"], threading.Event):
                 hook = job["th_event"]

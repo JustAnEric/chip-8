@@ -10,11 +10,9 @@ from events import EventDispatcher
 def prep_mem(fn: str):
     MEM = bytearray(4096)
     MEM[0x050 : 0x0A0] = CHAR_SPRITE_CONCAT
-    print("BEFORE", MEM)
     with open(fn, 'rb') as fp:
         rom = fp.read()
         MEM[0x200 : 0x200 + len(rom)] = rom
-    print("AFTER", MEM)
     return MEM
 
 def handle_opcode(op: int) -> tuple:
@@ -318,7 +316,7 @@ def be16_run(mem: bytearray, display: Display, events: EventDispatcher):
         if op[0] == "key_press_await->vx":
             reg = op[1]
             display.timers_blocked = True
-            key_pressed = events.wait_for('key_press')
+            key_pressed = events.wait_for('key_press', stop_on=running)
             Vx[reg] = key_pressed[0][0]
             print(key_pressed)
             display.timers_blocked = False
