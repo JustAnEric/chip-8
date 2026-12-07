@@ -974,3 +974,5 @@
 </table>
 
 <small>Table copied from [Wikipedia](https://en.wikipedia.org/wiki/CHIP-8). The links are preserved too so appropriate sources are linked!</small>
+
+If there is any issues with Chippymux, create an issue [here](https://github.com/JustAnEric/chippymux/issues/new).

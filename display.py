@@ -20,6 +20,10 @@ class Display:
         self.timers = [0, 0] # delay, sound
         self.timers_blocked = False
 
+        self.pc = 0x0
+        self.stack = []
+        self.total_instructions = 0
+
         self.keybindings = {
             0: pygame.K_x,
             1: pygame.K_1,
@@ -40,6 +44,7 @@ class Display:
         }
         self.keys_held = [False] * 16
         self.sound = self.create_square_wave()
+        self.debugging_overlay_shown = False
 
     @property
     def real_disp_pixels(self):
@@ -52,6 +57,13 @@ class Display:
                 index += 1
         return real
 
+    def debugging_overlay(self):
+        font = pygame.font.SysFont("Arial", 12)
+        text_surface = font.render(f"pc {hex(self.pc)} | dt {self.dt} | tb is {self.timers_blocked} | fps {self.clock.get_fps() :.2f} | stack {str([hex(i) for i in self.stack]).replace('\'', '')} | total instructions: {self.total_instructions}", True, (255, 0, 0))
+        text_rect = text_surface.get_rect(bottomleft=(0, pygame.display.get_window_size()[1]))
+        self.window.blit(text_surface, text_rect)
+
+
     def display_loop(self):
         running = True
         while running:
@@ -59,11 +71,18 @@ class Display:
                 if event.type == pygame.QUIT:
                     running = False
                 if event.type == pygame.KEYDOWN:
+                    if event.key == pygame.K_DELETE:
+                        # delete key overrides to display debugging overlay
+                        self.debugging_overlay_shown = True
+                        continue
                     for key in self.keybindings:
                         pressed = event.key == self.keybindings[key]
                         if not pressed: continue
                         self.keys_held[key] = True
                 if event.type == pygame.KEYUP:
+                    if event.key == pygame.K_DELETE:
+                        self.debugging_overlay_shown = False
+                        continue
                     for key in self.keybindings:
                         pressed = event.key == self.keybindings[key]
                         if not pressed: continue
@@ -135,4 +154,6 @@ class Display:
                     color="white" if pixelcol else "black", 
                     rect=(c * graphical_pixel_scale[0], r * graphical_pixel_scale[1], graphical_pixel_scale[0], graphical_pixel_scale[1])
                 )
+        if self.debugging_overlay_shown:
+            self.debugging_overlay()
         pygame.display.flip()

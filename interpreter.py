@@ -347,5 +347,8 @@ def be16_run(mem: bytearray, display: Display, events: EventDispatcher):
                 Vx[idx] = mem[i + idx]
             
         pc += SKIP
+        display.pc = pc
+        display.stack = Vx
+        display.total_instructions += 1
 
         time.sleep(0.0015)

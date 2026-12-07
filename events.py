@@ -8,11 +8,13 @@ class EventDispatcher:
     def dispatch(self, type: str, *args, **kwargs):
         if type not in self.events and type not in self.oneshot_events:
             return "NONE_DISPATCHED"
-        for listener in self.events[type]:
-            listener(*args, **kwargs)
-        for listener in self.oneshot_events[type].copy():
-            listener(*args, **kwargs)
-            self.oneshot_events[type].pop(0)
+        if type in self.events:
+            for listener in self.events[type]:
+                listener(*args, **kwargs)
+        if type in self.oneshot_events:
+            for listener in self.oneshot_events[type].copy():
+                listener(*args, **kwargs)
+                self.oneshot_events[type].pop(0)
 
     def wait_for(self, type: str):
         m = threading.Event()
