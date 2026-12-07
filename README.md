@@ -1,5 +1,5 @@
 
-# chip 8 emulator
+# chippymux, a chip 8 emulator
 
 my shenanigans have led me to make my first ever emulator. probably the simplest 35-instruction one there is, a chip-8 emulator.
 
@@ -58,10 +58,25 @@ So, this keypad on a normal QWERTY keyboard (keeping the key positionings relati
 
 ---
 ## custom input this emulator implements
+
+### debugging overlay
+
 ![](./images/readme/debugging%20overlay.png)
 
 To see statistics at the bottom left corner of your screen (in the red text), you can hold the `Delete`/`Del` key on your keyboard. This is a sort of 'debugging overlay'.
 
 It shows the process counter as `pc`, delta time as `dt`, whether the timers are blocked as `tb` (particularly useful information for instruction `FX0A` as part of my testing!), frames per second as `fps`, the entire V stack in hexadecimal as just `stack`, and the total amount of instructions ran as `total instructions`.
+
+### pause overlay
+
+![](./images/readme/pause%20game%20overlay.png)
+
+That's right, you can pause the game just like a normal emulator off Retroarch or something. The spacebar key toggles the game's pause state so you can debug what's showing up inside the debugging overlay as you play or develop your game!
+
+### game speed overlay
+
+![](./images/readme/game%20speed%20overlay.png)
+
+Now, maybe the funniest part... you can speed the game up and down via the arrow keys. The left arrow key makes the game move faster and the right arrow key makes the game move slower. Pong becomes basically unplayable at `timer * 0.0`. :)
 
 ---

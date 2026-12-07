@@ -166,6 +166,8 @@ def be16_run(mem: bytearray, display: Display, events: EventDispatcher):
     Vx = [0x0 for i in range(16)]
     yield {"th_event":running}
     while not running.is_set():
+        while display.game_paused:
+            pass
         #print('-----new')
         opcode = int.from_bytes(mem[pc : pc + 2], "big")
         #print(hex(opcode), opcode)
@@ -317,8 +319,11 @@ def be16_run(mem: bytearray, display: Display, events: EventDispatcher):
             reg = op[1]
             display.timers_blocked = True
             key_pressed = events.wait_for('key_press', stop_on=running)
-            Vx[reg] = key_pressed[0][0]
-            print(key_pressed)
+            if len(key_pressed[0]) > 0:
+                Vx[reg] = key_pressed[0][0]
+                print(key_pressed)
+            else:
+                pass
             display.timers_blocked = False
         if op[0] == "set_delay_timer<-vx":
             reg = op[1]
@@ -349,4 +354,4 @@ def be16_run(mem: bytearray, display: Display, events: EventDispatcher):
         display.stack = Vx
         display.total_instructions += 1
 
-        time.sleep(0.0015)
+        time.sleep(0.0015 * display.game_speed_multiplier)

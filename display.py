@@ -24,6 +24,11 @@ class Display:
         self.stack = []
         self.total_instructions = 0
 
+        self.game_paused = False
+        self.game_speed_multiplier = 1.0
+        self.optimal_game_speed_multiplier = 1.0
+        self.game_speed_multiplier_step = 0.25
+
         self.keybindings = {
             0: pygame.K_x,
             1: pygame.K_1,
@@ -63,6 +68,18 @@ class Display:
         text_rect = text_surface.get_rect(bottomleft=(0, pygame.display.get_window_size()[1]))
         self.window.blit(text_surface, text_rect)
 
+    def paused_overlay(self):
+        dw = pygame.display.get_window_size()[0]
+        pygame.draw.rect(self.window, color="blue", rect=(dw - 80, 0, 80, 80))
+        pygame.draw.rect(self.window, color="white", rect=(dw - (80/2) - 20, 10, 10, 60))
+        pygame.draw.rect(self.window, color="white", rect=(dw - (80/2) + 10, 10, 10, 60))
+
+    def game_speed_overlay(self):
+        dw, dh = pygame.display.get_window_size()
+        font = pygame.font.SysFont("Arial", 32)
+        text_surface = font.render(f"timer * {self.game_speed_multiplier}", True, (255, 0, 0))
+        text_rect = text_surface.get_rect(bottomright=(dw,dh))
+        self.window.blit(text_surface, text_rect)
 
     def display_loop(self):
         running = True
@@ -74,6 +91,20 @@ class Display:
                     if event.key == pygame.K_DELETE:
                         # delete key overrides to display debugging overlay
                         self.debugging_overlay_shown = True
+                        continue
+                    if event.key == pygame.K_SPACE:
+                        # space key override
+                        self.game_paused = not self.game_paused
+                        continue
+                    if event.key == pygame.K_LEFT:
+                        # slow override
+                        if (self.game_speed_multiplier - self.game_speed_multiplier_step) < 0:
+                            continue
+                        self.game_speed_multiplier -= self.game_speed_multiplier_step
+                        continue
+                    if event.key == pygame.K_RIGHT:
+                        # ff override
+                        self.game_speed_multiplier += self.game_speed_multiplier_step
                         continue
                     for key in self.keybindings:
                         pressed = event.key == self.keybindings[key]
@@ -146,14 +177,18 @@ class Display:
         return self.disp_pixels[(y * DISPLAY_SIZE_WH[0]) + (x)]
 
     def frame(self):
-        pixels = self.real_disp_pixels
-        for r, pixelrow in enumerate(pixels):
-            for c, pixelcol in enumerate(pixelrow):
-                pygame.draw.rect(
-                    surface=self.window, 
-                    color="white" if pixelcol else "black", 
-                    rect=(c * graphical_pixel_scale[0], r * graphical_pixel_scale[1], graphical_pixel_scale[0], graphical_pixel_scale[1])
-                )
+        for i, pixel in enumerate(self.disp_pixels):
+            r = i // DISPLAY_SIZE_WH[0]
+            c = i % DISPLAY_SIZE_WH[0]
+            pygame.draw.rect(
+                surface=self.window, 
+                color="white" if pixel else "black", 
+                rect=(c * graphical_pixel_scale[0], r * graphical_pixel_scale[1], graphical_pixel_scale[0], graphical_pixel_scale[1])
+            )
         if self.debugging_overlay_shown:
             self.debugging_overlay()
+        if self.game_paused:
+            self.paused_overlay()
+        if self.game_speed_multiplier != self.optimal_game_speed_multiplier:
+            self.game_speed_overlay()
         pygame.display.flip()
