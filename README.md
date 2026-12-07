@@ -13,6 +13,13 @@ my shenanigans have led me to make my first ever emulator. probably the simplest
 ---
 ## how to use?
 
+### the executable way (convenient)
+
+You can download the latest stable executable from GitHub Releases [here](https://github.com/JustAnEric/chippymux/releases/latest).
+There are executables for Linux and Windows (amd64-based only!)
+
+### the python script way
+
 You can clone the repo and point `main.py` at the chip-8 bytecoded file you'd like to see in action:
 
 ```bash
@@ -21,5 +28,40 @@ python ./main.py './tests/Chip8 Picture.ch8'
 ```
 
 A Pygame window will open showing the visual output of the chip-8 program.
+
+---
+## input guide (if you don't know CHIP-8)
+
+### the hex keypad
+
+If you run the [`Keypad Test [Hap, 2006].ch8` program](tests/Keypad%20Test%20[Hap,%202006].ch8) in the tests folder with the emulator, you'll see a keypad layout like this on your screen:
+
+![](./images/readme/chip8%20keypad.png)
+
+```python
+1 2 3 C
+4 5 6 D
+7 8 9 E
+A D B F
+```
+
+(You can see the letters are grouped around the edges of the keypad in this example!)
+
+So, this keypad on a normal QWERTY keyboard (keeping the key positionings relatively the same) is formatted like this:
+
+```python
+1 2 3 4
+ Q W E R
+  A S D F
+    Z X C V
+```
+
+---
+## custom input this emulator implements
+![](./images/readme/debugging%20overlay.png)
+
+To see statistics at the bottom left corner of your screen (in the red text), you can hold the `Delete`/`Del` key on your keyboard. This is a sort of 'debugging overlay'.
+
+It shows the process counter as `pc`, delta time as `dt`, whether the timers are blocked as `tb` (particularly useful information for instruction `FX0A` as part of my testing!), frames per second as `fps`, the entire V stack in hexadecimal as just `stack`, and the total amount of instructions ran as `total instructions`.
 
 ---
